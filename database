@@ -1,0 +1,49 @@
+CREATE DATABASE municipal;
+USE municipal;
+
+CREATE TABLE users(
+user_id INT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(100),
+email VARCHAR(100),
+password VARCHAR(255),
+mobile VARCHAR(20)
+);
+
+CREATE TABLE certificates(
+cert_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT,
+certificate_type VARCHAR(50),
+document VARCHAR(200),
+status VARCHAR(50) DEFAULT 'Pending',
+applied_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE complaints(
+complaint_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT,
+complaint_text TEXT,
+status VARCHAR(50) DEFAULT 'Pending'
+);
+
+CREATE TABLE payments(
+payment_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT,
+tax_amount INT,
+payment_status VARCHAR(50),
+payment_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE notices(
+notice_id INT AUTO_INCREMENT PRIMARY KEY,
+title VARCHAR(200),
+description TEXT,
+date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE admin(
+admin_id INT AUTO_INCREMENT PRIMARY KEY,
+email VARCHAR(100),
+password VARCHAR(255)
+);
+
+INSERT INTO admin(email,password) VALUES('admin@gmail.com',MD5('admin123'));

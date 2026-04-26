@@ -1,0 +1,17 @@
+body::before{
+    content: "Digital Municipal Service";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    font-size: 60px;
+    color: rgba(255,255,255,0.08);
+    white-space: nowrap;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.login-card{
+    position: relative;
+    z-index: 1;
+}

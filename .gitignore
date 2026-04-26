@@ -1,0 +1,8 @@
+vendor/
+uploads/**/*
+!uploads/**/.gitkeep
+!uploads/.gitkeep
+qrcodes/*
+!qrcodes/.gitkeep
+.env
+.DS_Store
