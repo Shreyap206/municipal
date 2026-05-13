@@ -49,6 +49,27 @@ if(isset($_POST['apply'])){
 
 /* Apply History */
 $history=mysqli_query($conn,"SELECT * FROM certificates WHERE user_id='$user_id' ORDER BY cert_id DESC");
+
+/* Calculate Approved Certificates Counts */
+$income_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM income_certificates WHERE user_id='$user_id' AND status='Approved'");
+$income_count = $income_q ? mysqli_fetch_assoc($income_q)['cnt'] : 0;
+
+$domicile_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM domicile_certificates WHERE user_id='$user_id' AND status='Approved'");
+$domicile_count = $domicile_q ? mysqli_fetch_assoc($domicile_q)['cnt'] : 0;
+
+$bd_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM birth_death_registrations WHERE user_id='$user_id' AND status='Approved'");
+$bd_count = $bd_q ? mysqli_fetch_assoc($bd_q)['cnt'] : 0;
+
+$marriage_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM marriage_certificates WHERE user_id='$user_id' AND status='Approved'");
+$marriage_count = $marriage_q ? mysqli_fetch_assoc($marriage_q)['cnt'] : 0;
+
+$bpl_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM bpl_certificates WHERE user_id='$user_id' AND status='Approved'");
+$bpl_count = $bpl_q ? mysqli_fetch_assoc($bpl_q)['cnt'] : 0;
+
+$generic_q = @mysqli_query($conn, "SELECT COUNT(*) as cnt FROM certificates WHERE user_id='$user_id' AND status='Approved'");
+$generic_count = $generic_q ? mysqli_fetch_assoc($generic_q)['cnt'] : 0;
+
+$total_approved_certs = $income_count + $domicile_count + $bd_count + $marriage_count + $bpl_count + $generic_count;
 ?>
 
 <!DOCTYPE html>
@@ -340,7 +361,14 @@ $history=mysqli_query($conn,"SELECT * FROM certificates WHERE user_id='$user_id'
             <a href="apply_permission.php" <?php if(basename($_SERVER['PHP_SELF']) == 'apply_permission.php') echo 'class="active"'; ?>><i class="fa-solid fa-file-signature"></i> Licenses & Permissions</a>
         </li>
         <li>
-            <a href="apply_certificate.php" <?php if(in_array(basename($_SERVER['PHP_SELF']), ['apply_certificate.php', 'apply_income_certificate.php', 'apply_domicile_certificate.php', 'apply_bpl_certificate.php', 'register_birth_death.php', 'apply_marriage_certificate.php'])) echo 'class="active"'; ?>><i class="fa-solid fa-folder-tree"></i> Certificate Hub</a>
+            <a href="apply_certificate.php" <?php if(in_array(basename($_SERVER['PHP_SELF']), ['apply_certificate.php', 'apply_income_certificate.php', 'apply_domicile_certificate.php', 'apply_bpl_certificate.php', 'register_birth_death.php', 'apply_marriage_certificate.php'])) echo 'class="active"'; ?>>
+                <div class="d-flex w-100 align-items-center justify-content-between">
+                    <div><i class="fa-solid fa-folder-tree"></i> Certificate Hub</div>
+                    <?php if(isset($total_approved_certs) && $total_approved_certs > 0): ?>
+                        <span class="badge bg-danger rounded-pill"><?php echo $total_approved_certs; ?></span>
+                    <?php endif; ?>
+                </div>
+            </a>
         </li>
         <li style="margin-top: 10px; margin-bottom: 5px; padding-left: 15px; font-size: 0.75rem; color: #a0aec0; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Account & Support</li>
         <li>
@@ -410,35 +438,65 @@ $history=mysqli_query($conn,"SELECT * FROM certificates WHERE user_id='$user_id'
             <div class="col-xl-3 col-lg-4 col-md-6">
                 <!-- Redirects to dedicated income certificate workflow -->
                 <div class="card-option bg-income text-center" onclick="window.location.href='apply_income_certificate.php'">
-                    <i class="fa-solid fa-money-check-dollar mb-3" style="font-size: 3.5rem;"></i>
+                    <i class="fa-solid fa-money-check-dollar mb-3 position-relative" style="font-size: 3.5rem;">
+                        <?php if($income_count > 0): ?>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.9rem; font-family: sans-serif;">
+                                <?php echo $income_count; ?>
+                            </span>
+                        <?php endif; ?>
+                    </i>
                     <h5>Income Certificate</h5>
                 </div>
             </div>
             <div class="col-xl-3 col-lg-4 col-md-6">
                 <!-- Redirects to dedicated domicile certificate workflow -->
                 <div class="card-option bg-domicile text-center" onclick="window.location.href='apply_domicile_certificate.php'">
-                    <i class="fa-solid fa-map-location-dot mb-3" style="font-size: 3.5rem;"></i>
+                    <i class="fa-solid fa-map-location-dot mb-3 position-relative" style="font-size: 3.5rem;">
+                        <?php if($domicile_count > 0): ?>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.9rem; font-family: sans-serif;">
+                                <?php echo $domicile_count; ?>
+                            </span>
+                        <?php endif; ?>
+                    </i>
                     <h5>Domicile Certificate</h5>
                 </div>
             </div>
             <div class="col-xl-3 col-lg-4 col-md-6">
                 <!-- Redirects to dedicated registration workflow -->
                 <div class="card-option bg-birth-death text-center" style="color: #2d3748;" onclick="window.location.href='register_birth_death.php'">
-                    <i class="fa-solid fa-file-medical mb-3" style="font-size: 3.5rem;"></i>
+                    <i class="fa-solid fa-file-medical mb-3 position-relative" style="font-size: 3.5rem;">
+                        <?php if($bd_count > 0): ?>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.9rem; font-family: sans-serif;">
+                                <?php echo $bd_count; ?>
+                            </span>
+                        <?php endif; ?>
+                    </i>
                     <h5>Birth & Death Certificate</h5>
                 </div>
             </div>
             <div class="col-xl-3 col-lg-4 col-md-6">
                 <!-- Redirects to dedicated marriage certificate workflow -->
                 <div class="card-option bg-marriage text-center" onclick="window.location.href='apply_marriage_certificate.php'">
-                    <i class="fa-solid fa-ring mb-3" style="font-size: 3.5rem;"></i>
+                    <i class="fa-solid fa-ring mb-3 position-relative" style="font-size: 3.5rem;">
+                        <?php if($marriage_count > 0): ?>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.9rem; font-family: sans-serif;">
+                                <?php echo $marriage_count; ?>
+                            </span>
+                        <?php endif; ?>
+                    </i>
                     <h5>Marriage Certificate</h5>
                 </div>
             </div>
             <div class="col-xl-3 col-lg-4 col-md-6">
                 <!-- Redirects to dedicated bpl certificate workflow -->
                 <div class="card-option bg-bpl text-center" onclick="window.location.href='apply_bpl_certificate.php'">
-                    <i class="fa-solid fa-hands-holding-circle mb-3" style="font-size: 3.5rem;"></i>
+                    <i class="fa-solid fa-hands-holding-circle mb-3 position-relative" style="font-size: 3.5rem;">
+                        <?php if($bpl_count > 0): ?>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.9rem; font-family: sans-serif;">
+                                <?php echo $bpl_count; ?>
+                            </span>
+                        <?php endif; ?>
+                    </i>
                     <h5>BPL Certificate</h5>
                 </div>
             </div>
